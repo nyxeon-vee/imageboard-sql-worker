@@ -1,0 +1,13 @@
+name: CI
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  pipeline:
+    uses: nyxeon-vee/imageboard-platform/.github/workflows/build-test-push.yml@main
+    with:
+      service-name: imageboard-sql-worker
+      run-tests: true
+    secrets: inherit

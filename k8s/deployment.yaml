@@ -1,0 +1,30 @@
+# Note what's MISSING compared to the backend: no Service, no probes on an
+# HTTP port, no HPA (you could add one on queue depth later with KEDA).
+# Nothing routes TO this pod — it reaches out to the belt itself.
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: imageboard-sql-worker
+spec:
+  replicas: 1
+  selector:
+    matchLabels: { app: imageboard-sql-worker }
+  template:
+    metadata:
+      labels: { app: imageboard-sql-worker }
+    spec:
+      terminationGracePeriodSeconds: 30   # time to finish the in-hand message
+      containers:
+        - name: worker
+          image: imageboard-sql-worker:dev
+          imagePullPolicy: Never
+          env:
+            - { name: DATABASE_URL,     value: "postgresql://imageboard:imageboard@postgres:5432/imageboard" }
+            - { name: AWS_ENDPOINT_URL, value: "http://localstack:4566" }
+            - { name: AWS_ACCESS_KEY_ID,     value: "test" }
+            - { name: AWS_SECRET_ACCESS_KEY, value: "test" }
+            - { name: AWS_DEFAULT_REGION,    value: "us-east-1" }
+            - { name: SQS_QUEUE_URL,    value: "http://localstack:4566/000000000000/imageboard-uploads" }
+          resources:
+            requests: { cpu: 25m, memory: 64Mi }
+            limits:   { cpu: 100m, memory: 128Mi }
